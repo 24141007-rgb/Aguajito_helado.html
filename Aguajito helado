@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Aguaquito Helado – Paletas artesanales con delivery</title>
+  <meta name="description" content="Paletas artesanales en Puerto Maldonado. Delivery rápido. Paga por Yape o efectivo. Pide por WhatsApp en un clic." />
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta property="og:title" content="Aguaquito Helado – Delivery de paletas artesanales" />
+  <meta property="og:description" content="Sabores clásicos y premium. Pide por WhatsApp en un clic. Yape o efectivo." />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="es_PE" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --primary: #0ea5e9;
+      --primary-hover: #0284c7;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); }
+    header { position: sticky; top: 0; z-index: 10; background: rgba(248, 250, 252, 0.8); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border); }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 1rem; }
+    .title { display: flex; align-items: center; justify-content: space-between; gap: .75rem; }
+    .title h1 { margin: 0; font-size: 1.5rem; letter-spacing: .2px; }
+    .badge { font-size: .8rem; color: var(--muted); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 1rem; padding: 1rem; display: flex; flex-direction: column; gap: .75rem; box-shadow: 0 1px 2px rgba(2,6,23,.05); }
+    .card h3 { margin: 0; font-size: 1.1rem; }
+    .price { color: var(--muted); font-weight: 600; }
+    .stock { font-size: .9rem; color: var(--muted); display:flex; gap:.5rem; align-items:center; flex-wrap:wrap; }
+    .controls { display: flex; align-items: center; gap: .5rem; }
+    .controls button { border: 1px solid var(--border); background: #fff; padding: .45rem .7rem; border-radius: .6rem; font-size: 1rem; cursor: pointer; }
+    .controls input { width: 72px; padding: .5rem; border-radius: .5rem; border: 1px solid var(--border); text-align: center; }
+    .controls button:disabled, .controls input:disabled { opacity: .45; cursor: not-allowed; }
+
+    .summary { position: sticky; bottom: 0; background: rgba(255,255,255,.9); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border-top: 1px solid var(--border); }
+    .summary-inner { max-width: 1100px; margin: 0 auto; padding: 1rem; display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center; }
+    .summary .meta { display: flex; flex-wrap: wrap; gap: .75rem 1.25rem; align-items: center; }
+    .meta span { color: var(--muted); }
+
+    .cta { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    .cta input { padding: .6rem .8rem; border: 1px solid var(--border); border-radius: .6rem; min-width: 220px; }
+    .cta button { background: var(--primary); color: white; border: none; padding: .8rem 1rem; border-radius: .8rem; cursor: pointer; font-weight: 700; }
+    .cta button:hover { background: var(--primary-hover); }
+
+    .pill { display: inline-flex; align-items: center; gap: .35rem; padding: .25rem .5rem; border-radius: 999px; font-size: .8rem; border: 1px solid var(--border); }
+    .pill.ok { color: var(--success); border-color: #bbf7d0; background: #f0fdf4; }
+    .pill.low { color: #b45309; border-color: #fde68a; background: #fffbeb; }
+    .pill.out { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    .pill.off { color: var(--danger); border-color: #fecaca; background: #fff1f2; }
+
+    .yape-box { background: #ecfdf5; border: 1px solid #bbf7d0; border-radius: .75rem; padding: 1rem; margin: 1rem 0; }
+    .yape-box strong { display: block; margin-bottom: .25rem; }
+
+    footer { text-align: center; color: var(--muted); padding: 1.25rem; }
+
+    /* Admin */
+    .admin-actions { display:flex; gap:.5rem; align-items:center; }
+    .admin-btn { border: 1px solid var(--border); background:#fff; padding:.5rem .8rem; border-radius:.6rem; cursor:pointer; }
+    .admin-section { display:none; margin-top:1rem; background:var(--card); border:1px solid var(--border); border-radius:1rem; padding:1rem; }
+    .admin-section.active { display:block; scroll-margin-top: 80px; }
+    .admin-header { display:flex; align-items:center; justify-content:space-between; gap:1rem; margin-bottom:.75rem; }
+    .admin-table { width:100%; border-collapse: collapse; font-size:.95rem; }
+    .admin-table th, .admin-table td { border:1px solid var(--border); padding:.5rem; text-align:left; }
+    .admin-table th { background:#f1f5f9; }
+    .admin-controls { display:flex; gap:.5rem; justify-content:flex-end; margin-top: .75rem; }
+
+    /* Modal */
+    .modal-backdrop { position:fixed; inset:0; background:rgba(2,6,23,.45); display:none; align-items:center; justify-content:center; z-index:50; }
+    .modal-backdrop.active { display:flex; }
+    .modal { background:#fff; border-radius:1rem; padding:1rem; width:100%; max-width:380px; border:1px solid var(--border); box-shadow:0 20px 40px rgba(15,23,42,.15); }
+    .modal h3 { margin:0 0 .5rem 0; }
+    .modal .row { display:flex; gap:.5rem; margin-top:.5rem; }
+    .modal input { flex:1; padding:.6rem .8rem; border:1px solid var(--border); border-radius:.6rem; }
+    .modal button { padding:.6rem .9rem; border:none; border-radius:.6rem; cursor:pointer; }
+    .btn-primary { background:var(--primary); color:#fff; }
+    .btn-ghost { background:#fff; border:1px solid var(--border); }
+    .hint { color:var(--muted); font-size:.85rem; margin-top:.35rem; }
+
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "IceCreamShop",
+    "name": "Aguaquito Helado",
+    "address": {"@type":"PostalAddress","addressLocality":"Puerto Maldonado","addressRegion":"Madre de Dios","addressCountry":"PE"},
+    "areaServed": "Puerto Maldonado",
+    "telephone": "+51 982396692",
+    "sameAs": [],
+    "paymentAccepted": ["Cash", "MobilePayment"],
+    "servesCuisine": "Helados artesanales",
+    "priceRange": "S/"
+  }
+  </script>
+</head>
+<body>
+  <header>
+    <div class="wrap title">
+      <div style="display:flex; align-items:center; gap:.75rem;">
+        <h1 aria-label="Aguaquito Helado">AGUAQUITO HELADO</h1>
+        <span class="badge" id="lastSync" aria-live="polite"></span>
+      </div>
+      <div class="admin-actions">
+        <button id="adminBtn" class="admin-btn" aria-controls="adminSection" aria-expanded="false">Admin</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- Panel de administración -->
+    <section id="adminSection" class="admin-section" aria-label="Panel de administración">
+      <div class="admin-header">
+        <h2 style="margin:0;">Panel de administración</h2>
+        <button id="logoutBtn" class="admin-btn">Cerrar sesión</button>
+      </div>
+
+      <p class="hint">Edita los valores y pulsa <strong>Guardar cambios</strong>. Los datos se guardan en este navegador.</p>
+      <div style="overflow:auto;">
+        <table class="admin-table" id="adminTable">
+          <thead>
+            <tr>
+              <th>Nombre del sabor</th>
+              <th>Precio (S/)</th>
+              <th>Stock</th>
+              <th>Disponible</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody><!-- filas dinámicas --></tbody>
+        </table>
+      </div>
+      <div class="admin-controls">
+        <button id="addProduct" class="admin-btn" type="button">Agregar sabor</button>
+        <button id="saveChanges" class="btn-primary" type="button">Guardar cambios</button>
+      </div>
+    </section>
+
+    <!-- Grid de productos -->
+    <section class="grid" id="productGrid" aria-label="Lista de productos"></section>
+
+    <div class="yape-box" role="note" aria-label="Información de pago por Yape">
+      <strong>Pago por Yape:</strong>
+      Número: <strong id="yapeNumber">982396692</strong><br />
+      Nombre: <strong id="yapeName">Juan de Dios Guerra Farfan</strong><br />
+      También puedes pagar en efectivo (por favor con sencillo).
+    </div>
+  </main>
+
+  <section class="summary" aria-label="Resumen del pedido">
+    <div class="summary-inner">
+      <div class="meta">
+        <span><strong id="itemsCount">0</strong> ítems</span>
+        <span>Total: <strong id="totalPrice">S/ 0.00</strong></span>
+        <span id="stockStatus" class="pill ok">Stock OK</span>
+      </div>
+      <div class="cta">
+        <input id="customerName" placeholder="Tu nombre (opcional)" autocomplete="name" />
+        <button id="waBtn">Hacer pedido por WhatsApp</button>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    © <span id="year"></span> Aguaquito Helado — Hecho con ♥
+  </footer>
+
+  <!-- Modal de login admin -->
+  <div id="loginModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+      <h3 id="loginTitle">Acceso administrador</h3>
+      <p class="hint">Ingresa la contraseña para editar precios, stock y disponibilidad.</p>
+      <div class="row">
+        <input id="adminPass" type="password" placeholder="Contraseña" autocomplete="current-password" />
+        <button id="loginBtn" class="btn-primary">Entrar</button>
+      </div>
+      <div class="row" style="margin-top:.5rem;">
+        <button id="cancelLogin" class="btn-ghost" style="width:100%;">Cancelar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ====== Configuración
+    const WHATSAPP_PHONE = "+51 982396692"; // acepta formatos con +, espacios o guiones
+    const YAPE_NUMBER = "982396692";
+    const YAPE_NAME = "Juan de Dios Guerra Farfan";
+    const ADMIN_PASSWORD = "20060806"; // considera cambiarlo periódicamente
+    const STORAGE_KEY = "PRODUCTS_V2";
+    const CART_KEY = "CART_V2";
+
+    // ====== Datos por defecto (se cargan a localStorage si no existe)
+    const DEFAULT_PRODUCTS = [
+      { id: "vainilla",  name: "Vainilla 1/4 kg",  price: 12.00, stock: 20, available: true },
+      { id: "chocolate", name: "Chocolate 1/4 kg", price: 12.00, stock: 18, available: true },
+      { id: "fresa",     name: "Fresa 1/4 kg",     price: 12.00, stock: 15, available: true },
+      { id: "mango",     name: "Mango 1/4 kg",     price: 12.00, stock: 10, available: true },
+      { id: "maracuya",  name: "Maracuyá 1/4 kg",  price: 12.00, stock: 8,  available: true },
+      { id: "oreo",      name: "Oreo 1/4 kg",      price: 14.00, stock: 5,  available: true },
+      { id: "lucuma",    name: "Lúcuma 1/4 kg",    price: 14.00, stock: 7,  available: true }
+    ];
+
+    // ====== Utilidades
+    const PEN = new Intl.NumberFormat('es-PE', { style: 'currency', currency: 'PEN', minimumFractionDigits: 2 });
+    const money = (n) => PEN.format(Number(n || 0));
+    const digitsOnly = (s) => (s || '').toString().replace(/\D/g, '');
+
+    function loadProducts() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_PRODUCTS));
+          return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+        }
+        const parsed = JSON.parse(raw);
+        parsed.forEach(p => { if (typeof p.available === "undefined") p.available = true; });
+        return parsed;
+      } catch (e) {
+        console.error("Error leyendo productos. Se usan por defecto.", e);
+        return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+      }
+    }
+    function saveProducts(list) { localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+    function loadCart() {
+      try { return JSON.parse(localStorage.getItem(CART_KEY) || '{}'); } catch { return {}; }
+    }
+    function saveCart(cart) { localStorage.setItem(CART_KEY, JSON.stringify(cart)); }
+
+    // ====== Estado
+    let PRODUCTS = loadProducts();
+    const state = {
+      cart: loadCart(),
+      totals() {
+        let items = 0, total = 0;
+        for (const p of PRODUCTS) {
+          const q = this.cart[p.id] || 0;
+          items += q;
+          total += q * p.price;
+        }
+        return { items, total };
+      },
+      remaining(p) {
+        const q = this.cart[p.id] || 0;
+        return Math.max(0, p.stock - q);
+      }
+    };
+
+    // ====== DOM
+    const $grid = document.getElementById('productGrid');
+    const $itemsCount = document.getElementById('itemsCount');
+    const $totalPrice = document.getElementById('totalPrice');
+    const $waBtn = document.getElementById('waBtn');
+    const $name = document.getElementById('customerName');
+    const $lastSync = document.getElementById('lastSync');
+    const $stockStatus = document.getElementById('stockStatus');
+    const $year = document.getElementById('year');
+
+    // Admin DOM
+    const $adminBtn = document.getElementById('adminBtn');
+    const $adminSection = document.getElementById('adminSection');
+    const $adminTableBody = document.querySelector('#adminTable tbody');
+    const $saveChanges = document.getElementById('saveChanges');
+    const $addProduct = document.getElementById('addProduct');
+    const $logoutBtn = document.getElementById('logoutBtn');
+
+    // Modal DOM
+    const $modal = document.getElementById('loginModal');
+    const $adminPass = document.getElementById('adminPass');
+    const $loginBtn = document.getElementById('loginBtn');
+    const $cancelLogin = document.getElementById('cancelLogin');
+
+    // ====== Inicial
+    $year.textContent = new Date().getFullYear();
+    $lastSync.textContent = `Stock actualizado: ${new Date().toLocaleString()}`;
+
+    function stockPillClass(p) {
+      if (!p.available) return 'pill off';
+      if (p.stock === 0) return 'pill out';
+      if (p.stock <= 3) return 'pill low';
+      return 'pill ok';
+    }
+
+    function stockText(p) {
+      if (!p.available) return 'No disponible';
+      if (p.stock === 0) return 'Agotado';
+      if (p.stock <= 3) return 'Stock bajo';
+      return 'En stock';
+    }
+
+    function render() {
+      $grid.innerHTML = '';
+      for (const p of PRODUCTS) {
+        const q = state.cart[p.id] || 0;
+        const remaining = p.available ? (p.stock - q) : 0;
+
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <h3>${p.name}</h3>
+          <div class="price">${money(p.price)}</div>
+          <div class="stock">
+            <span class="${stockPillClass(p)}">${stockText(p)}</span>
+            <span aria-hidden="true">•</span>
+            <span>Disponible: <strong id="rem-${p.id}">${remaining}</strong></span>
+          </div>
+          <div class="controls">
+            <button aria-label="Quitar" data-action="dec" data-id="${p.id}" ${q === 0 ? 'disabled' : ''}>−</button>
+            <input type="number" inputmode="numeric" min="0" max="${p.available ? p.stock : 0}" step="1" value="${q}" id="qty-${p.id}" ${!p.available ? 'disabled' : ''} aria-label="Cantidad de ${p.name}" />
+            <button aria-label="Agregar" data-action="inc" data-id="${p.id}" ${(remaining === 0 || !p.available) ? 'disabled' : ''}>+</button>
+          </div>
+        `;
+        $grid.appendChild(card);
+      }
+
+      const { items, total } = state.totals();
+      $itemsCount.textContent = items;
+      $totalPrice.textContent = money(total);
+
+      const anyProblem = PRODUCTS.some(p => !p.available || p.stock === 0 || p.stock <= 3);
+      $stockStatus.textContent = anyProblem ? 'Revisar stock' : 'Stock OK';
+      $stockStatus.className = `pill ${anyProblem ? 'low' : 'ok'}`;
+
+      attachHandlers();
+      saveCart(state.cart);
+    }
+
+    function attachHandlers() {
+      document.querySelectorAll('[data-action]')?.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          const action = btn.getAttribute('data-action');
+          const prod = PRODUCTS.find(p => p.id === id);
+          const current = state.cart[id] || 0;
+          if (!prod.available) return;
+
+          if (action === 'inc' && current < prod.stock) state.cart[id] = current + 1;
+          if (action === 'dec' && current > 0) state.cart[id] = current - 1;
+          render();
+        });
+      });
+
+      PRODUCTS.forEach(p => {
+        const input = document.getElementById(`qty-${p.id}`);
+        input?.addEventListener('input', () => {
+          if (!p.available) return;
+          let val = parseInt(input.value || '0', 10);
+          if (isNaN(val) || val < 0) val = 0;
+          if (val > p.stock) val = p.stock;
+          state.cart[p.id] = val;
+          document.getElementById(`rem-${p.id}`).textContent = Math.max(0, p.stock - val);
+          const { items, total } = state.totals();
+          $itemsCount.textContent = items;
+          $totalPrice.textContent = money(total);
+          const parent = input.parentElement;
+          const dec = parent.querySelector('[data-action="dec"]');
+          const inc = parent.querySelector('[data-action="inc"]');
+          dec.disabled = val === 0;
+          inc.disabled = val >= p.stock;
+          saveCart(state.cart);
+        });
+      });
+    }
+
+    function buildWhatsAppMessage() {
+      const { items, total } = state.totals();
+      if (items === 0) return null;
+
+      const lines = [];
+      if ($name.value.trim()) { lines.push(`Nombre: ${$name.value.trim()}`); }
+      lines.push('Hola, quiero hacer el siguiente pedido:');
+
+      PRODUCTS.forEach(p => {
+        const q = state.cart[p.id] || 0;
+        if (q > 0) lines.push(`• ${p.name} x${q} — ${money(q * p.price)}`);
+      });
+
+      lines.push(`Total: ${money(total)}`);
+      lines.push('Estoy en Puerto Maldonado. Te comparto mi ubicación por WhatsApp para coordinar el delivery.');
+      lines.push(`Pago por Yape al ${YAPE_NUMBER} (a nombre de ${YAPE_NAME}) o en efectivo con sencillo.`);
+      lines.push(`Fecha/Hora: ${new Date().toLocaleString()}`);
+      lines.push('¡Gracias!');
+
+      return lines.join('\n');
+    }
+
+    document.getElementById('waBtn').addEventListener('click', () => {
+      const msg = buildWhatsAppMessage();
+      if (!msg) { alert('Agrega al menos un producto para continuar.'); return; }
+      const wa = digitsOnly(WHATSAPP_PHONE);
+      if (!wa || wa.length < 8) { alert('Configura correctamente el número de WhatsApp de la heladería.'); return; }
+      const url = `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    });
+
+    // ====== ADMIN: autenticación y render del panel
+    let isAdmin = false;
+
+    function openLogin() {
+      $modal.classList.add('active');
+      $adminPass.value = "";
+      $adminPass.focus();
+    }
+    function closeLogin() { $modal.classList.remove('active'); }
+
+    function requireAdmin() {
+      if (!isAdmin) openLogin();
+      else toggleAdmin(true);
+    }
+
+    function toggleAdmin(show) {
+      $adminSection.classList.toggle('active', !!show);
+      document.getElementById('adminBtn').setAttribute('aria-expanded', !!show);
+      if (show) buildAdminTable();
+    }
+
+    function buildAdminTable() {
+      $adminTableBody.innerHTML = '';
+      for (const p of PRODUCTS) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><input type="text" value="${p.name}" data-field="name" data-id="${p.id}" style="width:100%;" /></td>
+          <td><input type="number" step="0.01" min="0" value="${Number(p.price).toFixed(2)}" data-field="price" data-id="${p.id}" style="width:110px;" /></td>
+          <td><input type="number" step="1" min="0" value="${p.stock}" data-field="stock" data-id="${p.id}" style="width:90px;" /></td>
+          <td style="text-align:center;"><input type="checkbox" ${p.available ? 'checked' : ''} data-field="available" data-id="${p.id}" aria-label="Disponible" /></td>
+          <td><button class="admin-btn btn-del" data-action="del" data-id="${p.id}">Eliminar</button></td>
+        `;
+        $adminTableBody.appendChild(tr);
+      }
+      // Eliminar
+      $adminTableBody.querySelectorAll('.btn-del').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-id');
+          if (!confirm('¿Eliminar este sabor?')) return;
+          PRODUCTS = PRODUCTS.filter(x => x.id !== id);
+          delete state.cart[id];
+          saveProducts(PRODUCTS);
+          saveCart(state.cart);
+          buildAdminTable();
+          render();
+        });
+      });
+    }
+
+    // Eventos Admin
+    $adminBtn.addEventListener('click', requireAdmin);
+    $logoutBtn.addEventListener('click', () => {
+      isAdmin = false;
+      toggleAdmin(false);
+      alert('Sesión de administrador cerrada.');
+    });
+
+    $loginBtn.addEventListener('click', () => {
+      if ($adminPass.value === ADMIN_PASSWORD) {
+        isAdmin = true;
+        closeLogin();
+        toggleAdmin(true);
+      } else {
+        alert('Contraseña incorrecta.');
+        $adminPass.focus();
+      }
+    });
+    $cancelLogin.addEventListener('click', () => closeLogin());
+    $adminPass.addEventListener('keydown', (e) => { if (e.key === 'Enter') $loginBtn.click(); });
+
+    // Guardar (incluye nombre)
+    $saveChanges.addEventListener('click', () => {
+      const nameInputs  = document.querySelectorAll('input[data-field="name"]');
+      const priceInputs = document.querySelectorAll('input[data-field="price"]');
+      const stockInputs = document.querySelectorAll('input[data-field="stock"]');
+      const availInputs = document.querySelectorAll('input[data-field="available"]');
+
+      const byId = Object.fromEntries(PRODUCTS.map(p => [p.id, p]));
+
+      nameInputs.forEach(inp => {
+        const id = inp.getAttribute('data-id');
+        const v  = (inp.value || '').trim();
+        if (v) byId[id].name = v;
+      });
+
+      priceInputs.forEach(inp => {
+        const id = inp.getAttribute('data-id');
+        const v  = parseFloat(inp.value);
+        byId[id].price = isNaN(v) || v < 0 ? byId[id].price : v;
+      });
+
+      stockInputs.forEach(inp => {
+        const id = inp.getAttribute('data-id');
+        const v  = parseInt(inp.value, 10);
+        byId[id].stock = isNaN(v) || v < 0 ? byId[id].stock : v;
+        const q = state.cart[id] || 0;
+        if (q > byId[id].stock) state.cart[id] = byId[id].stock;
+      });
+
+      availInputs.forEach(inp => {
+        const id = inp.getAttribute('data-id');
+        byId[id].available = !!inp.checked;
+        if (!byId[id].available) state.cart[id] = 0;
+      });
+
+      PRODUCTS = Object.values(byId);
+      saveProducts(PRODUCTS);
+      saveCart(state.cart);
+      $lastSync.textContent = `Stock actualizado: ${new Date().toLocaleString()}`;
+      render();
+      alert('Cambios guardados.');
+    });
+
+    // === Añadir nuevo sabor ===
+    function slugify(s) {
+      return s.toString().toLowerCase().normalize('NFD')
+        .replace(/\p{Diacritic}/gu, '')
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)/g, '');
+    }
+    function uniqueId(base) {
+      let id = base, i = 1;
+      while (PRODUCTS.some(p => p.id === id)) { id = `${base}-${i++}`; }
+      return id;
+    }
+    function addProduct() {
+      const name = prompt('Nombre del nuevo sabor (ej: Maracuyá 1/4 kg):');
+      if (!name) return;
+      const priceStr = prompt('Precio en soles (ej: 12.00):', '12.00');
+      const stockStr = prompt('Stock inicial (ej: 10):', '10');
+      const price = parseFloat(priceStr || '0');
+      const stock = parseInt(stockStr || '0', 10);
+      const id = uniqueId(slugify(name) || `sabor-${Date.now()}`);
+      const newProd = {
+        id,
+        name: name.trim(),
+        price: isNaN(price) ? 12 : price,
+        stock: isNaN(stock) ? 0 : stock,
+        available: true
+      };
+      PRODUCTS.push(newProd);
+      saveProducts(PRODUCTS);
+      buildAdminTable();
+      render();
+      alert('Sabor agregado.');
+    }
+    $addProduct?.addEventListener('click', addProduct);
+
+    // Render inicial
+    render();
+  </script>
+</body>
+</html>
